@@ -317,7 +317,7 @@ export default function ReturnsPage({
                               className="btn btn-sm btn-primary"
                               onClick={() => onApproveReturn(item.id)}
                             >
-                              Duyệt & tạo đơn thu hồi
+                              Tạo đơn thu hồi
                             </button>
                             <button
                               className="btn btn-sm btn-danger"
