@@ -5,6 +5,89 @@ export const CARRIERS = [
   'Shipper nội bộ',
 ];
 
+export const STORE_PRODUCTS = [
+  {
+    id: 'SP-001',
+    name: 'Áo sơ mi linen trắng',
+    category: 'Thời trang',
+    price: 240000,
+    stock: 35,
+    unit: 'Cái',
+  },
+  {
+    id: 'SP-002',
+    name: 'Tai nghe Bluetooth M10',
+    category: 'Phụ kiện điện tử',
+    price: 650000,
+    stock: 18,
+    unit: 'Chiếc',
+  },
+  {
+    id: 'SP-003',
+    name: 'Bình giữ nhiệt 750ml',
+    category: 'Gia dụng',
+    price: 320000,
+    stock: 42,
+    unit: 'Bình',
+  },
+  {
+    id: 'SP-004',
+    name: 'Bàn phím cơ Keychron K2',
+    category: 'Thiết bị văn phòng',
+    price: 1850000,
+    stock: 12,
+    unit: 'Chiếc',
+  },
+  {
+    id: 'SP-005',
+    name: 'Túi xách da công sở',
+    category: 'Phụ kiện thời trang',
+    price: 920000,
+    stock: 15,
+    unit: 'Chiếc',
+  },
+  {
+    id: 'SP-006',
+    name: 'Giày chạy bộ size 42',
+    category: 'Giày dép',
+    price: 780000,
+    stock: 20,
+    unit: 'Đôi',
+  },
+  {
+    id: 'SP-007',
+    name: 'Áo khoác gió chống nước',
+    category: 'Thời trang',
+    price: 350000,
+    stock: 28,
+    unit: 'Cái',
+  },
+  {
+    id: 'SP-008',
+    name: 'Balo laptop chống sốc 15.6 inch',
+    category: 'Phụ kiện văn phòng',
+    price: 540000,
+    stock: 24,
+    unit: 'Chiếc',
+  },
+  {
+    id: 'SP-009',
+    name: 'Chuột không dây Logitech M331',
+    category: 'Thiết bị văn phòng',
+    price: 390000,
+    stock: 30,
+    unit: 'Con',
+  },
+  {
+    id: 'SP-010',
+    name: 'Sạc dự phòng 20000mAh',
+    category: 'Phụ kiện điện tử',
+    price: 490000,
+    stock: 22,
+    unit: 'Cục',
+  },
+];
+
 export const ORDER_STATUS = {
   CREATED: 'Đã đặt đơn',
   PAYING: 'Đang xử lý thanh toán',
@@ -71,9 +154,51 @@ export function getStatusBadgeClass(status) {
 
 export function getInitialData() {
   return {
+    products: STORE_PRODUCTS.map((p) => ({ ...p })),
+
+    customers: [
+      {
+        maKhachHang: 'KH-001',
+        hoTen: 'Nguyễn Minh Anh',
+        soDienThoai: '0912345678',
+        diaChi: 'Số 14 Ngõ 82 Chùa Láng, Đống Đa, Hà Nội',
+      },
+      {
+        maKhachHang: 'KH-002',
+        hoTen: 'Trần Quốc Bảo',
+        soDienThoai: '0987654321',
+        diaChi: '215 Nguyễn Trãi, Thanh Xuân, Hà Nội',
+      },
+      {
+        maKhachHang: 'KH-003',
+        hoTen: 'Lê Thu Hà',
+        soDienThoai: '0905112233',
+        diaChi: '45 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội',
+      },
+      {
+        maKhachHang: 'KH-004',
+        hoTen: 'Phạm Hoàng Nam',
+        soDienThoai: '0933445566',
+        diaChi: '88 Cầu Giấy, Cầu Giấy, Hà Nội',
+      },
+      {
+        maKhachHang: 'KH-005',
+        hoTen: 'Vũ Thị Mai',
+        soDienThoai: '0977889900',
+        diaChi: '12 Trần Duy Hưng, Cầu Giấy, Hà Nội',
+      },
+      {
+        maKhachHang: 'KH-006',
+        hoTen: 'Đỗ Văn Kiên',
+        soDienThoai: '0966123123',
+        diaChi: '102 Giải Phóng, Hai Bà Trưng, Hà Nội',
+      },
+    ],
+
     orders: [
       {
         id: 'DH-2601',
+        maKhachHang: 'KH-001',
         channel: 'Zalo',
         customerName: 'Nguyễn Minh Anh',
         phone: '0912345678',
@@ -92,6 +217,7 @@ export function getInitialData() {
       },
       {
         id: 'DH-2602',
+        maKhachHang: 'KH-002',
         channel: 'Facebook',
         customerName: 'Trần Quốc Bảo',
         phone: '0987654321',
@@ -112,6 +238,7 @@ export function getInitialData() {
       },
       {
         id: 'DH-2603',
+        maKhachHang: 'KH-003',
         channel: 'Shopee',
         customerName: 'Lê Thu Hà',
         phone: '0905112233',
@@ -132,6 +259,7 @@ export function getInitialData() {
       },
       {
         id: 'DH-2604',
+        maKhachHang: 'KH-004',
         channel: 'Zalo',
         customerName: 'Phạm Hoàng Nam',
         phone: '0933445566',
@@ -153,6 +281,7 @@ export function getInitialData() {
       },
       {
         id: 'DH-2605',
+        maKhachHang: 'KH-005',
         channel: 'Facebook',
         customerName: 'Vũ Thị Mai',
         phone: '0977889900',
@@ -173,6 +302,7 @@ export function getInitialData() {
       },
       {
         id: 'DH-2606',
+        maKhachHang: 'KH-006',
         channel: 'Shopee',
         customerName: 'Đỗ Văn Kiên',
         phone: '0966123123',

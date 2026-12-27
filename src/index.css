@@ -441,6 +441,113 @@ tr:last-child td {
   color: var(--text-muted);
 }
 
+/* Order flow steps & detail grid */
+.flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+.flow-step {
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.flow-step.active {
+  background: #eff6ff;
+  color: var(--primary);
+  font-weight: 600;
+  border: 1px solid #bfdbfe;
+}
+
+.flow-arrow {
+  color: var(--text-muted);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 16px;
+}
+
+.customer-ready-panel {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+/* Modal (<<Modal>> Chọn sản phẩm) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.modal {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 100%;
+  max-width: 820px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.modal-list-wrap {
+  max-height: 290px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 14px;
+}
+
+.selectable-row {
+  cursor: pointer;
+}
+
+.selectable-row:hover {
+  background: var(--bg-subtle);
+}
+
+.selectable-row.selected {
+  background: #eff6ff;
+}
+
+.modal-qty-panel {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-page);
+}
+
 @media (max-width: 820px) {
   .layout {
     flex-direction: column;

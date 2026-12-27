@@ -27,29 +27,79 @@ export default function App() {
     setFlash(msg);
   }
 
+  // ORD01: Create or save customer profile
+  function handleCreateCustomer(customerForm) {
+    const profile = {
+      maKhachHang: customerForm.maKhachHang.trim(),
+      hoTen: customerForm.hoTen.trim(),
+      soDienThoai: customerForm.soDienThoai.trim(),
+      diaChi: customerForm.diaChi.trim(),
+    };
+    setData((prev) => {
+      const exists = prev.customers.some(
+        (c) => c.maKhachHang === profile.maKhachHang
+      );
+      const customers = exists
+        ? prev.customers.map((c) =>
+            c.maKhachHang === profile.maKhachHang ? profile : c
+          )
+        : [profile, ...prev.customers];
+      return { ...prev, customers };
+    });
+    showFlash(`Đã tạo hồ sơ khách hàng ${profile.maKhachHang} - ${profile.hoTen}.`);
+    return profile;
+  }
+
   // ORD01: Create order
   function handleCreateOrder(form) {
     const nextNum = 2601 + data.orders.length;
+    const orderItems = Array.isArray(form.orderItems) ? form.orderItems : [];
+    const itemsSummary =
+      form.items?.trim() ||
+      orderItems.map((it) => `${it.name} (x${it.quantity})`).join(', ');
+    const totalAmount =
+      typeof form.amount === 'number' && form.amount > 0
+        ? form.amount
+        : orderItems.reduce((sum, it) => sum + it.price * it.quantity, 0);
+
     const newOrder = {
       id: `DH-${nextNum}`,
-      channel: form.channel,
+      maKhachHang: form.maKhachHang || '',
+      channel: form.channel || 'Zalo',
       customerName: form.customerName.trim(),
       phone: form.phone.trim(),
       address: form.address.trim(),
-      items: form.items.trim(),
-      amount: form.amount,
-      paymentMethod: form.paymentMethod,
+      items: itemsSummary,
+      orderItems,
+      amount: totalAmount,
+      paymentMethod: form.paymentMethod || 'COD',
       paymentStatus: 'Chưa thanh toán',
       status: ORDER_STATUS.CREATED,
       carrier: '',
       trackingCode: '',
       createdAt: nowTimeString(),
       history: [
-        { time: nowTimeString(), text: `Ghi nhận đơn hàng mới từ kênh ${form.channel}` },
+        {
+          time: nowTimeString(),
+          text: `Ghi nhận đơn hàng mới${form.maKhachHang ? ` (KH: ${form.maKhachHang})` : ''} từ kênh ${form.channel || 'Zalo'}`,
+        },
       ],
     };
-    setData((prev) => ({ ...prev, orders: [newOrder, ...prev.orders] }));
+
+    setData((prev) => ({
+      ...prev,
+      orders: [newOrder, ...prev.orders],
+      products: prev.products.map((prod) => {
+        const picked = orderItems.find((it) => it.productId === prod.id);
+        if (!picked) return prod;
+        return {
+          ...prod,
+          stock: Math.max(0, prod.stock - picked.quantity),
+        };
+      }),
+    }));
     showFlash(`Đã tạo đơn hàng ${newOrder.id}.`);
+    return newOrder;
   }
 
   // ORD01: Confirm order -> Ready for dispatch
@@ -128,7 +178,7 @@ export default function App() {
   }
 
   // ORD01: Mark delivery success / failed
-  function handleMarkDeliveryResult(orderId, isSuccess) {
+  function handleMarkDeliveryResult(orderId, isSuccess, failReason = 'ĐVVC báo giao không thành công') {
     const order = data.orders.find((o) => o.id === orderId);
     if (!order) return;
 
@@ -156,7 +206,7 @@ export default function App() {
           ...o,
           status: ORDER_STATUS.FAILED,
           history: [
-            { time: nowTimeString(), text: 'ĐVVC báo giao không thành công' },
+            { time: nowTimeString(), text: failReason },
             ...o.history,
           ],
         };
@@ -187,7 +237,7 @@ export default function App() {
             orderId: order.id,
             customerName: order.customerName,
             phone: order.phone,
-            reason: 'Giao không thành công - chuyển hoàn về shop',
+            reason: `${failReason} - chuyển hoàn về shop`,
             evidenceUrl: 'Tự động từ 3PL',
             returnTrackingCode: '',
             carrier: order.carrier || 'GHTK',
@@ -209,7 +259,7 @@ export default function App() {
     showFlash(
       isSuccess
         ? `Đơn ${orderId} đã giao thành công.`
-        : `Đơn ${orderId} giao thất bại — đã tạo yêu cầu trả hàng tại mục ORD02.`
+        : `Đơn ${orderId}: ${failReason} — đã tạo yêu cầu trả hàng tại mục ORD02.`
     );
   }
 
@@ -623,6 +673,9 @@ export default function App() {
         {activeTab === 'orders' && (
           <OrdersPage
             orders={data.orders}
+            customers={data.customers}
+            products={data.products}
+            onCreateCustomer={handleCreateCustomer}
             onCreateOrder={handleCreateOrder}
             onConfirmOrder={handleConfirmOrder}
             onProcessOnlinePayment={handleProcessOnlinePayment}
