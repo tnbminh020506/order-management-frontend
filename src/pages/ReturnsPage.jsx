@@ -10,6 +10,8 @@ export default function ReturnsPage({
   onConfirmReturnReceived,
 }) {
   const [showForm, setShowForm] = useState(false);
+  const [selectedReturnId, setSelectedReturnId] = useState(null);
+  const [pendingOrderId, setPendingOrderId] = useState(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
     orderId: '',
@@ -43,6 +45,137 @@ export default function ReturnsPage({
     setForm({ orderId: '', phone: '', reason: '', evidenceUrl: '', carrier: CARRIERS[0] });
     setError('');
     setShowForm(false);
+    setPendingOrderId(order.id);
+  }
+
+  const activeReturn =
+    returns.find((r) => r.id === selectedReturnId) ||
+    (pendingOrderId ? returns.find((r) => r.orderId === pendingOrderId) : null);
+
+  if (activeReturn) {
+    const relatedOrder = orders.find((o) => o.id === activeReturn.orderId);
+    return (
+      <div>
+        <div className="page-header">
+          <div>
+            <h1 className="page-title">Chi tiết yêu cầu trả hàng</h1>
+            <p className="page-desc">
+              Xem thông tin đơn hàng gốc và chi tiết yêu cầu trả hàng ({activeReturn.id}).
+            </p>
+          </div>
+          <button
+            className="btn"
+            onClick={() => {
+              setSelectedReturnId(null);
+              setPendingOrderId(null);
+            }}
+          >
+            ← Quay lại danh sách
+          </button>
+        </div>
+
+        <div className="panel">
+          <h2 className="panel-title">Thông tin đơn hàng</h2>
+          {relatedOrder ? (
+            <div className="form-grid">
+              <div>
+                <div className="text-muted">Mã đơn hàng (maDonHang)</div>
+                <div className="mono"><strong>{relatedOrder.id}</strong></div>
+              </div>
+              <div>
+                <div className="text-muted">Khách hàng (maKhachHang)</div>
+                <div><strong>{relatedOrder.customerName}</strong> ({relatedOrder.phone})</div>
+              </div>
+              <div>
+                <div className="text-muted">Ngày đặt (ngayDat)</div>
+                <div>{relatedOrder.createdAt}</div>
+              </div>
+              <div>
+                <div className="text-muted">Tổng tiền (tongTien)</div>
+                <div className="mono">
+                  <strong>{Number(relatedOrder.amount || 0).toLocaleString('vi-VN')} đ</strong>
+                </div>
+              </div>
+              <div>
+                <div className="text-muted">Trạng thái (trangThai)</div>
+                <div>
+                  <span className={getStatusBadgeClass(relatedOrder.status)}>
+                    {relatedOrder.status}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <p className="text-muted">Không tìm thấy thông tin đơn hàng gốc.</p>
+          )}
+        </div>
+
+        <div className="panel">
+          <h2 className="panel-title">Thông tin yêu cầu trả hàng</h2>
+          <div className="form-grid">
+            <div>
+              <div className="text-muted">Mã yêu cầu (maYeuCau)</div>
+              <div className="mono"><strong>{activeReturn.id}</strong></div>
+            </div>
+            <div>
+              <div className="text-muted">Mã đơn hàng (maDonHang)</div>
+              <div className="mono"><strong>{activeReturn.orderId}</strong></div>
+            </div>
+            <div>
+              <div className="text-muted">Số điện thoại (sdt)</div>
+              <div>{activeReturn.phone}</div>
+            </div>
+            <div>
+              <div className="text-muted">Ngày yêu cầu (ngayYeuCau)</div>
+              <div>{activeReturn.createdAt}</div>
+            </div>
+            <div>
+              <div className="text-muted">Video mở hàng (videoMoHang)</div>
+              <div className="mono">{activeReturn.evidenceUrl}</div>
+            </div>
+            <div>
+              <div className="text-muted">Trạng thái (trangThai)</div>
+              <div>
+                <span className={getStatusBadgeClass(activeReturn.status)}>
+                  {activeReturn.status}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div style={{ marginTop: 12 }}>
+            <div className="text-muted">Lý do trả hàng (lyDo)</div>
+            <div>{activeReturn.reason}</div>
+          </div>
+
+          <div className="form-actions" style={{ marginTop: 16 }}>
+            {activeReturn.status === 'Chờ duyệt' && (
+              <>
+                <button
+                  className="btn btn-primary"
+                  onClick={() => onApproveReturn(activeReturn.id)}
+                >
+                  Duyệt &amp; tạo đơn thu hồi
+                </button>
+                <button
+                  className="btn btn-danger"
+                  onClick={() => onRejectReturn(activeReturn.id)}
+                >
+                  Từ chối
+                </button>
+              </>
+            )}
+            {activeReturn.status === 'Đang thu hồi' && (
+              <button
+                className="btn btn-primary"
+                onClick={() => onConfirmReturnReceived(activeReturn.id)}
+              >
+                Xác nhận hàng về shop
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -169,13 +302,22 @@ export default function ReturnsPage({
                     </td>
                     <td>
                       <div className="actions-cell">
+                        <button
+                          className="btn btn-sm"
+                          onClick={() => {
+                            setPendingOrderId(null);
+                            setSelectedReturnId(item.id);
+                          }}
+                        >
+                          Xem chi tiết
+                        </button>
                         {item.status === 'Chờ duyệt' && (
                           <>
                             <button
                               className="btn btn-sm btn-primary"
                               onClick={() => onApproveReturn(item.id)}
                             >
-                              Duyệt & tạo đơn thu hồi
+                              Tạo đơn thu hồi
                             </button>
                             <button
                               className="btn btn-sm btn-danger"
